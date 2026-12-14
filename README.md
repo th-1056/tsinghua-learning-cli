@@ -1,4 +1,4 @@
-# thu-learn-cli
+# tsinghua-learning-cli
 
 清华大学网络学堂（learn.tsinghua.edu.cn）的命令行工具和 MCP 服务。在终端里查作业、公告、课程文件，增量下载课件和附件；也能作为 MCP 服务接入 Claude Code、Codex 等 AI agent，让 agent 帮你查截止时间、读课件、总结公告。
 
@@ -16,13 +16,20 @@
 需要 Node.js 20 或更高版本。
 
 ```bash
-git clone https://github.com/th-1056/tsinghua-learning-cli.git
-cd tsinghua-learning-cli
-npm install          # 会自动编译到 dist/
-npm link             # 可选：注册全局命令 thu
+npm install -g tsinghua-learning-cli
 ```
 
-不想用 `npm link` 的话，把下文的 `thu` 换成 `node dist/cli.js`。
+装好后任何终端里都能直接用 `thu` 命令。升级用同一条命令，卸载用 `npm uninstall -g tsinghua-learning-cli`。
+
+从源码安装（想改代码时用）：
+
+```bash
+git clone https://github.com/th-1056/tsinghua-learning-cli.git
+cd tsinghua-learning-cli
+npm install
+npm run build        # 编译到 dist/
+npm link             # 把 thu 命令指向这个目录，之后改完代码重新 build 即可生效
+```
 
 ## 登录
 
@@ -70,20 +77,20 @@ thu dl --id <文件ID>            # 指定文件
 
 ## 作为 MCP 服务使用
 
-先在终端完成 `thu login`，然后把服务注册到 agent（路径换成你的实际路径）。
+先在终端完成 `thu login`，然后把服务注册到 agent。下面的写法直接调用全局命令 `thu`；从源码运行的话，把 `thu` 换成 `node /path/to/tsinghua-learning-cli/dist/cli.js`。
 
 Claude Code：
 
 ```bash
-claude mcp add --scope user thu-learn -- node /path/to/tsinghua-learning-cli/dist/cli.js mcp
+claude mcp add --scope user thu-learn -- thu mcp
 ```
 
 Codex（`~/.codex/config.toml`）：
 
 ```toml
 [mcp_servers.thu-learn]
-command = "node"
-args = ["/path/to/tsinghua-learning-cli/dist/cli.js", "mcp"]
+command = "thu"
+args = ["mcp"]
 ```
 
 其他支持 `mcpServers` JSON 配置的客户端：
@@ -91,10 +98,12 @@ args = ["/path/to/tsinghua-learning-cli/dist/cli.js", "mcp"]
 ```json
 {
   "mcpServers": {
-    "thu-learn": { "command": "node", "args": ["/path/to/tsinghua-learning-cli/dist/cli.js", "mcp"] }
+    "thu-learn": { "command": "thu", "args": ["mcp"] }
   }
 }
 ```
+
+Windows 上全局命令实际是 `thu.cmd`。有些客户端不经过 shell 直接启动进程，会报找不到 `thu`，这时用 `cmd /c` 包一层：Claude Code 写成 `claude mcp add --scope user thu-learn -- cmd /c thu mcp`；JSON/TOML 配置写成 `command = "cmd"`、`args = ["/c", "thu", "mcp"]`。
 
 | 工具 | 作用 |
 |---|---|
@@ -116,6 +125,7 @@ args = ["/path/to/tsinghua-learning-cli/dist/cli.js", "mcp"]
 ```bash
 npm run build      # 编译 TypeScript 到 dist/
 npm run dev -- hw  # 不编译直接运行
+npm publish        # 发布到 npm（发布前会自动 build）
 ```
 
 MCP 客户端运行的是 `dist/` 里的代码，改完源码要重新 `npm run build`。

@@ -1,5 +1,5 @@
 {
-  "name": "thu-learn-cli",
+  "name": "tsinghua-learning-cli",
   "version": "0.1.0",
   "description": "清华大学网络学堂命令行工具与 MCP 服务：查询作业/公告/课件、增量下载、供 AI agent 调用",
   "main": "dist/cli.js",
@@ -7,7 +7,7 @@
     "build": "tsc",
     "dev": "tsx src/cli.ts",
     "thu": "node dist/cli.js",
-    "prepare": "tsc"
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "tsinghua",
